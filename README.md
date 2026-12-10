@@ -38,6 +38,32 @@ stringifier.write({ jsonlines: 'is awesome' })
 stringifier.end()
 ```
 
+To write to a file instead of standard output, pipe the stringifier to a
+writable file stream:
+
+```javascript
+var fs = require('fs')
+var jsonlines = require('jsonlines')
+var stringifier = jsonlines.stringify()
+var fileStream = fs.createWriteStream('output.jsonl')
+
+stringifier.pipe(fileStream)
+
+fileStream.on('finish', function () {
+  console.log('Finished writing JSONLines')
+})
+
+stringifier.write({ test: 'This is a test!' })
+stringifier.write({ jsonlines: 'is awesome' })
+stringifier.end()
+```
+
+By default, `pipe()` ends the destination when the stringifier has finished
+producing data. There is no need to call `fileStream.end()` yourself. The
+`finish` event on the file stream indicates that all the data has been written.
+This example creates or overwrites `output.jsonl`; in an application, also
+handle `error` events on both streams.
+
 ## API
 
 ### `.parse([options])`
